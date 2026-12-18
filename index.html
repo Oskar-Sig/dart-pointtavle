@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dart pointtavle</title>
+<meta name="description" content="Pointtavle til dart: ram hvert felt tre gange.">
+<meta name="theme-color" content="#F1F2EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1E2528" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dart">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* Palet: neutrale ~60% (#F1F2EE, #BFB7B6, #848C8E), primær ~30% (#435055), accent ~10% (#DCF763), plus semantiske farver */
+:root{color-scheme:light dark;
+--bg:light-dark(#F1F2EE,#1E2528);--card:light-dark(#FAFBF8,#263034);--ink:light-dark(#2F3A3E,#F1F2EE);--mute:light-dark(#687174,#BFB7B6);
+--line:light-dark(#DDDAD6,#36424680);--line2:light-dark(#BFB7B6,#4A575C);
+--pri:light-dark(#435055,#F1F2EE);--on-pri:light-dark(#F1F2EE,#2F3A3E);
+--acc:#DCF763;--on-acc:#2F3A3E;
+--ok:light-dark(#3C8A5C,#7CC89C);--err:light-dark(#B4473B,#EE8E82)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+
+.top{padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand svg{width:34px;height:34px;flex:none}
+.top h1{margin:0;font-size:26px;line-height:1.05;font-weight:700;letter-spacing:-.01em}
+.top p{margin:2px 0 0;color:var(--mute);font-size:14px;line-height:1.2}
+.bar{display:flex;gap:6px;flex-wrap:wrap}
+.bar button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);font-weight:500;font-size:15px}
+.bar button:disabled{opacity:.4;cursor:default}
+.bar .hot{background:var(--err);border-color:var(--err);color:#fff}
+
+main{padding:8px max(12px,env(safe-area-inset-left)) 190px}
+.wrap{overflow-x:auto;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+table{border-collapse:collapse;table-layout:fixed;width:100%;--fw:64px}
+th,td{border-bottom:1px solid var(--line);padding:0;text-align:center}
+th+th,td{border-left:1px solid var(--line)}
+thead th{background:var(--card);padding:10px 4px 8px;vertical-align:bottom;font-weight:500}
+thead th:first-child{width:var(--fw);position:sticky;left:0;z-index:3}
+thead th button{width:100%;padding:0;color:inherit;font:inherit}
+.pn{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp{display:block;font-size:13px;line-height:1.2;color:var(--mute)}
+.place{display:inline-block;background:var(--acc);color:var(--on-acc);border-radius:6px;padding:0 6px;font-size:13px;font-weight:700;margin-bottom:3px}
+.now{display:block;font-size:13px;font-weight:500;opacity:.85}
+thead th.on{background:var(--pri);color:var(--on-pri)}
+thead th.on .pp{color:inherit;opacity:.8}
+tbody th{font-size:22px;font-weight:700;background:var(--card);color:var(--ink);width:var(--fw);position:sticky;left:0;z-index:1}
+tbody th small{font-size:14px;font-weight:500;color:var(--mute)}
+tr:last-child td,tr:last-child th{border-bottom:0}
+td button{width:100%;height:60px;display:grid;place-items:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+td button:active{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+td svg{height:26px;max-width:92%;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;fill:none}
+td svg .st{stroke:var(--ok);stroke-width:3.2}
+td.full button{background:color-mix(in srgb,var(--ok) 11%,transparent)}
+td.on{background:color-mix(in srgb,var(--pri) 6%,transparent)}
+td.off button{opacity:.35}
+tr.dead th,tr.dead td{opacity:.45}
+td .n{font-size:22px;font-weight:700}
+.hint{color:var(--mute);font-size:14px;margin:12px 4px 0}
+details.hint summary{cursor:pointer;color:var(--ink);font-weight:500;min-height:32px}
+details.hint ul{margin:4px 0 0;padding-left:18px}
+
+.wrap.many table{--fw:44px}
+.many .now{font-size:0;height:0}
+.many thead th{padding-inline:2px}
+.many .pn{font-size:14px}
+.many tbody th{font-size:18px}
+.many tbody th small{font-size:13px}
+.many td svg{height:20px}
+
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px max(10px,env(safe-area-inset-bottom));display:grid;gap:8px;justify-items:center}
+.mult{display:flex;gap:4px;width:100%;max-width:436px;padding:4px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.mult button{flex:1;min-height:48px;border-radius:9px;font-weight:500;line-height:1.1;font-size:14px;color:var(--mute)}
+.mult button b{display:block;font-size:18px;color:var(--ink)}
+.mult button[aria-checked=true]{background:var(--acc);color:var(--on-acc)}
+.mult button[aria-checked=true] b{color:var(--on-acc)}
+.next{width:100%;max-width:436px;min-height:54px;border-radius:12px;background:var(--pri);color:var(--on-pri);font-weight:700;font-size:18px}
+
+#setup{padding:12px max(16px,env(safe-area-inset-left)) 40px;max-width:720px;margin:0 auto}
+#setup h2{font-size:20px;font-weight:700;line-height:1.2;margin:28px 0 10px}
+#setup h2:first-child{margin-top:8px}
+.pl{display:flex;gap:8px;margin-bottom:8px}
+.pl input{flex:1;font:inherit;font-size:17px;min-height:48px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink)}
+.pl button{width:48px;border-radius:10px;border:1px solid var(--line2);font-size:20px;color:var(--mute)}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);font-weight:500;font-size:15px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px}
+.chips button{min-height:58px;padding:0 4px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:18px}
+.chips button[aria-pressed=true]{background:var(--pri);color:var(--on-pri);border-color:var(--pri)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.sub2{margin:-6px 0 10px;color:var(--mute);font-size:15px}
+.rbox{margin-top:14px;padding:14px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.rbox h3{margin:0;font-size:16px;font-weight:700}
+.rbox p{margin:2px 0 12px;color:var(--mute);font-size:15px}
+.rrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.draw{flex:1;min-width:150px;min-height:46px;border-radius:10px;border:1px solid var(--pri);color:var(--ink);font-weight:700}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line2);font-size:20px}
+.step span{font-size:24px;font-weight:700;width:40px;text-align:center}
+.go{display:block;width:100%;margin-top:28px;min-height:54px;border-radius:12px;background:var(--pri);color:var(--on-pri);font-weight:700;font-size:18px}
+.err{color:var(--err);font-weight:500;min-height:1.5em;margin:8px 0 0}
+
+#pick{position:fixed;inset:0;z-index:20;background:#1E252899;display:grid;align-items:end}
+.sheet{background:var(--card);border-radius:16px 16px 0 0;padding:20px max(16px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-bottom));display:grid;gap:8px;max-width:560px;width:100%;margin:0 auto}
+.sheet h2{margin:0;font-size:24px;line-height:1.1}
+.sheet p{margin:0 0 6px;color:var(--mute)}
+.sheet button{min-height:56px;border-radius:12px;font-weight:700;font-size:19px;border:1px solid var(--line2)}
+.sheet #pa,.sheet #pb{background:var(--bg)}
+.sheet #pc{min-height:44px;font-weight:500;font-size:16px;border:0;color:var(--mute)}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:up .2s ease-out}@keyframes up{from{transform:translateY(30px);opacity:0}}}
+
+#res{position:fixed;inset:0;z-index:30;background:#1E2528aa;display:grid;place-items:center;padding:16px}
+.rcard{background:var(--card);color:var(--ink);border-radius:16px;padding:22px 18px 18px;width:100%;max-width:400px;max-height:100%;overflow:auto;display:grid;gap:10px}
+.rcard h2{margin:0;font-size:26px;line-height:1.1}
+.rcard ol{list-style:none;margin:4px 0 8px;padding:0;display:grid;gap:6px}
+.rcard li{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);font-size:17px;font-weight:500}
+.rcard li b{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2);font-size:15px}
+.rcard li:first-child{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:700}
+.rcard li:first-child b{border-color:var(--on-acc)}
+.rcard li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rcard li small{font-size:13px;font-weight:500;opacity:.8}
+.rcard button{min-height:52px;border-radius:12px;font-weight:700;font-size:17px;background:var(--pri);color:var(--on-pri)}
+.rcard .sec{background:none;color:var(--ink);border:1px solid var(--line2);font-weight:500;font-size:15px;min-height:46px}
+.rbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+#toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--pri);color:var(--on-pri);padding:10px 18px;border-radius:10px;font-weight:500;font-size:15px;z-index:9;white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){#toast{animation:pop .2s ease-out}@keyframes pop{from{transform:translate(-50%,12px);opacity:0}}}
+
+@media (max-width:420px){main{padding-left:8px;padding-right:8px}}
+@media (orientation:landscape) and (max-height:540px){
+  body.g{padding-right:calc(170px + env(safe-area-inset-right))}
+  .top{padding-top:8px;padding-bottom:6px}
+  .top p{display:none}
+  .bar button{min-height:40px}
+  .dock{left:auto;top:0;width:calc(170px + env(safe-area-inset-right));align-content:center;border-top:0;border-left:1px solid var(--line);padding:10px max(10px,env(safe-area-inset-right)) 10px 10px}
+  .mult{flex-direction:column}
+  .mult button{min-height:44px}
+  .next{min-height:58px;font-size:16px;line-height:1.2}
+  main{padding-bottom:24px}
+  td button{height:46px}
+  thead th{padding:6px 4px}
+  #toast{bottom:16px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5" fill="none" stroke="var(--pri)" stroke-width="2"/><circle cx="17" cy="17" r="9" fill="none" stroke="var(--pri)" stroke-width="2"/><circle cx="17" cy="17" r="4" fill="var(--acc)" stroke="var(--pri)" stroke-width="1.5"/></svg>
+    <div><h1>Dart</h1><p id="sub">Ram hvert felt 3 gange</p></div>
+  </div>
+  <div class="bar" id="bar">
+    <button id="undo" type="button">Fortryd</button>
+    <button id="new" type="button">Nyt spil</button>
+    <button id="cfg" type="button">Opsætning</button>
+  </div>
+</header>
+
+<main id="game">
+  <div class="wrap"><table id="t"></table></div>
+  <p class="hint" id="demo" hidden>Eksempel med opdigtede navne og hits – ret navnene under Opsætning, og tryk Nyt spil.</p>
+  <details class="hint">
+    <summary>Sådan bruger du tavlen</summary>
+    <ul>
+      <li>Tryk på et felt for at give et hit. Hold fingeren nede for at fjerne et.</li>
+      <li>Kun den spiller, der kaster, kan få kryds. Tryk Næste spiller, når turen er slut, eller tryk på et navn for at skifte direkte.</li>
+      <li>Rammer du en double eller triple, vælger du selv, om den tæller som tallet eller som Dobbel/Triple.</li>
+      <li>Når alle på nær én har lukket deres felter, er spillet slut.</li>
+    </ul>
+  </details>
+</main>
+<div class="dock" id="dock">
+<div class="mult" id="mult" role="radiogroup" aria-label="Hvor mange hits">
+  <button type="button" role="radio" data-m="1"><b>1×</b>Single</button>
+  <button type="button" role="radio" data-m="2"><b>2×</b>Double</button>
+  <button type="button" role="radio" data-m="3"><b>3×</b>Triple</button>
+</div>
+<button class="next" id="next" type="button">Næste spiller</button>
+</div>
+
+<section id="setup" hidden>
+  <h2>Spillere</h2>
+  <div id="pls"></div>
+  <button class="btn" id="addp" type="button">+ Tilføj spiller</button>
+
+  <h2>Felter</h2>
+  <div class="chips" id="chips"></div>
+  <div class="row">
+    <button class="btn" id="preset2" type="button">15–20, D, T + Bull</button>
+    <button class="btn" id="preset" type="button">15–20 + Bull</button>
+    <button class="btn" id="none" type="button">Ryd</button>
+  </div>
+  <div class="rbox">
+    <h3>Tilfældige felter</h3>
+    <p>Vælg hvor mange felter der skal trækkes, og tryk på knappen.</p>
+    <div class="rrow">
+      <div class="step"><button type="button" id="rm" aria-label="Færre tilfældige felter">−</button><span id="rn" class="num">6</span><button type="button" id="rp" aria-label="Flere tilfældige felter">+</button></div>
+      <button class="draw" id="rnd" type="button">Træk 6 felter</button>
+    </div>
+  </div>
+
+  <h2>Hits pr. felt</h2>
+  <p class="sub2">Hvor mange gange hvert felt skal rammes, før det er lukket.</p>
+  <div class="step"><button type="button" id="nm" aria-label="Færre hits">−</button><span id="nn" class="num">3</span><button type="button" id="np" aria-label="Flere hits">+</button></div>
+
+  <p class="err" id="err"></p>
+  <button class="go" id="go" type="button">Spil</button>
+</section>
+
+<div id="pick" hidden role="dialog" aria-modal="true" aria-labelledby="pickt">
+  <div class="sheet">
+    <h2 id="pickt">Triple 16</h2>
+    <p>Hvad skal skrives op?</p>
+    <button id="pa" type="button">3× 16</button>
+    <button id="pb" type="button">1× Triple</button>
+    <button id="pc" type="button">Annuller</button>
+  </div>
+</div>
+
+<div id="res" hidden role="dialog" aria-modal="true" aria-labelledby="rest">
+  <div class="rcard">
+    <h2 id="rest">Spillet er slut</h2>
+    <ol id="rlist"></ol>
+    <button id="rnew" type="button">Nyt spil</button>
+    <div class="rbtns">
+      <button class="sec" id="rsee" type="button">Se tavlen</button>
+      <button class="sec" id="rundo" type="button">Fortryd sidste</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='dart3-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* felt-koder: 1-20 tal, 102 = Dobbel, 103 = Triple, 25 = Bull */
+const D=102,T=103;
+const ALL=[...Array(20)].map((_,i)=>i+1).concat(D,T,25);
+const NAMES={25:'Bull',[D]:'Dobbel',[T]:'Triple'};
+const nm=f=>NAMES[f]||String(f);
+const lab=f=>NAMES[f]?`<small>${NAMES[f]}</small>`:f;
+const ord=f=>f<=20?f:f===D?21:f===T?22:23;
+const by=(a,b)=>ord(a)-ord(b);
+const P2=[15,16,17,18,19,20,D,T,25];
+
+let S;
+const fresh=()=>({players:[{id:1,name:'Mor'},{id:2,name:'Far'},{id:3,name:'Emil'}],nid:4,fields:[...P2],need:3,hits:{'1-15':3,'1-16':2,'1-17':3,'1-18':1,'2-15':3,'2-16':3,'2-19':2,'2-20':1,'3-15':1,'3-17':2,'3-25':3},hist:[],done:[],mult:1,screen:'game',rn:6,demo:true});
+
+/* Gem lokalt med det samme, og på personens Claude-konto (db), så stillingen overlever genåbning og følger med til andre enheder */
+let lastJ='',cloud=null,cT=0,cBusy=false,cAgain=false;
+const body=x=>JSON.stringify({...x,t:0});
+const save=()=>{
+  const j=body(S);if(j!==lastJ){lastJ=j;S.t=Date.now();pushCloud()}
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+};
+function pushCloud(){if(!cloud||!S.t)return;clearTimeout(cT);cT=setTimeout(writeCloud,500)}
+async function writeCloud(){
+  if(cBusy){cAgain=true;return}
+  cBusy=true;
+  try{await cloud.set({state:JSON.stringify(S),t:S.t})}catch(e){}
+  cBusy=false;if(cAgain){cAgain=false;writeCloud()}
+}
+async function initCloud(){
+  const use=window.claude?.use;if(!use)return;
+  try{
+    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    const ref=db.doc('data/users/'+id+'/game');
+    const snap=await Promise.race([ref.get(),new Promise((_,no)=>setTimeout(()=>no('timeout'),10000))]);
+    if(!snap.exists&&snap.metadata?.fromCache)return;
+    if(snap.exists){
+      let cs=null;try{cs=JSON.parse(snap.data().state)}catch(e){}
+      if(cs&&Array.isArray(cs.players)&&(cs.t||0)>(S.t||0)){closePick();S=cs;S.mult=S.mult||1;S.rn=S.rn||6;lastJ=body(S);show()}
+    }
+    cloud=ref;
+    if(!snap.exists||(S.t||0)>(snap.data().t||0))pushCloud();
+  }catch(e){}
+}
+const k=(p,f)=>p+'-'+f;
+const got=(p,f)=>S.hits[k(p,f)]||0;
+const finished=p=>S.fields.length>0&&S.fields.every(f=>got(p,f)>=S.need);
+
+
+
+/* ét X pr. hit: X, XX, XXX – og en streg igennem når feltet er lukket */
+const mark=(n)=>{
+  if(n<=0)return'';
+  if(S.need>4)return`<span class="n">${n>=S.need?'✓':n+'/'+S.need}</span>`;
+  const c=Math.min(n,S.need),w=c*18+2;
+  let d='';for(let i=0;i<c;i++){const x=i*18+4;d+=`M${x} 5L${x+12} 19M${x+12} 5L${x} 19`}
+  const strike=n>=S.need?`<path class="st" d="M0 12H${w}"/>`:'';
+  return`<svg viewBox="0 0 ${w} 24" style="width:${w*1.15}px"><path d="${d}"/>${strike}</svg>`;
+};
+
+function renderGame(){
+  const P=S.players;
+  if(!P.some(p=>p.id===S.turn))S.turn=P[0]?.id;
+  const many=P.length>=5;$('t').parentElement.classList.toggle('many',many);
+  $('t').style.minWidth=(many?44+P.length*54:64+P.length*70)+'px';
+  let h='<thead><tr><th></th>'+P.map(p=>{
+    const c=S.fields.filter(f=>got(p.id,f)>=S.need).length,pl=place(p.id);
+    const on=p.id===S.turn;
+    return`<th scope="col" class="${on?'on':''}"${on?' aria-current="true"':''}><button type="button" data-turn="${p.id}" aria-label="Gør det til ${esc(gen(p.name||'?'))} tur">${pl?`<span class="place">${pl}. plads</span>`:''}${on?'<span class="now">Kaster nu</span>':''}<span class="pn">${esc(p.name||'?')}</span><span class="pp">${c} af ${S.fields.length} lukket</span></button></th>`}).join('')+'</tr></thead><tbody>';
+  h+=S.fields.map(f=>{
+    const dead=P.length>0&&P.every(p=>got(p.id,f)>=S.need);
+    return`<tr class="${dead?'dead':''}"><th scope="row">${lab(f)}</th>`+P.map(p=>{
+      const n=got(p.id,f);
+      return`<td class="${n>=S.need?'full':''} ${p.id===S.turn?'on':'off'}"><button type="button" data-p="${p.id}" data-f="${f}" aria-label="${esc(p.name)}, felt ${nm(f)}: ${n} af ${S.need}">${mark(n)}</button></td>`}).join('')+'</tr>'}).join('');
+  $('t').innerHTML=h+'</tbody>';
+  $('sub').textContent=`Ram hvert felt ${S.need} ${S.need===1?'gang':'gange'}`;
+  $('undo').disabled=!S.hist.length;
+  const nx=S.players.find(p=>p.id===nextId());$('next').textContent=isOver()?'Se resultatet':nx&&nx.id!==S.turn?`Næste spiller: ${nx.name||'?'}`:'Næste spiller';$('demo').hidden=!S.demo;
+  document.querySelectorAll('#mult button').forEach(b=>b.setAttribute('aria-checked',String(+b.dataset.m===S.mult)));
+}
+
+function renderSetup(){
+  $('pls').innerHTML=S.players.map((p,i)=>`<div class="pl"><input id="pn${p.id}" data-id="${p.id}" value="${esc(p.name)}" placeholder="Spiller ${i+1}" maxlength="20" autocomplete="off" aria-label="Navn på spiller ${i+1}"><button type="button" data-rm="${p.id}" aria-label="Fjern ${esc(p.name)}">×</button></div>`).join('');
+  $('chips').innerHTML=ALL.map(f=>`<button type="button" data-f="${f}" aria-pressed="${S.fields.includes(f)}">${nm(f)}</button>`).join('');
+  $('nn').textContent=S.need;setRn();
+  $('err').textContent='';
+}
+
+function show(){
+  const g=S.screen==='game';
+  document.body.classList.toggle('g',g);
+  $('game').hidden=!g;$('dock').hidden=!g;$('setup').hidden=g;
+  $('undo').hidden=!g;$('new').hidden=!g;$('cfg').textContent=g?'Opsætning':'Tilbage';
+  g?renderGame():renderSetup();
+  renderRes();
+  save();
+}
+
+let tt;
+const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)};
+
+const gen=n=>/[sxz]$/i.test(n)?n+"'":n+'s';
+function nextId(){
+  const P=S.players;if(!P.length)return;
+  const i=Math.max(0,P.findIndex(p=>p.id===S.turn));
+  for(let j=1;j<=P.length;j++){const q=P[(i+j)%P.length];if(!S.done.includes(q.id))return q.id}
+  return P[(i+1)%P.length].id;
+}
+function setTurn(id){
+  if(id==null||id===S.turn)return;
+  S.hist.push(['@turn',S.turn]);S.turn=id;S.mult=1;closePick&&closePick();show();
+  const th=document.querySelector('thead th.on');th&&th.scrollIntoView({inline:'nearest',block:'nearest'});
+}
+/* Spillet slutter, når kun én spiller mangler at lukke sine felter – den spiller får sidstepladsen */
+const left=()=>S.players.filter(p=>!S.done.includes(p.id));
+const isOver=()=>S.players.length>1?left().length<=1:S.players.length===1&&S.done.length===1;
+function place(id){const i=S.done.indexOf(id);if(i>=0)return i+1;return isOver()?S.players.length:0}
+function syncDone(){
+  const was=isOver();
+  S.done=S.done.filter(id=>S.players.some(p=>p.id===id)&&finished(id));
+  for(const p of S.players)if(finished(p.id)&&!S.done.includes(p.id)){S.done.push(p.id);
+    if(!isOver())toast(`${p.name||'?'} er færdig – ${S.done.length}. plads!`)}
+  if(isOver()&&!was)S.showRes=true;
+  if(!isOver())S.showRes=false;
+}
+function renderRes(){
+  const show=S.screen==='game'&&isOver()&&S.showRes;$('res').hidden=!show;if(!show)return;
+  const order=[...S.done,...left().map(p=>p.id)],n=S.players.length;
+  $('rlist').innerHTML=order.map((id,i)=>{const p=S.players.find(x=>x.id===id);const last=n>1&&i===n-1;
+    return`<li class="${last?'last':''}"><b>${i+1}</b><span>${esc(p?.name||'?')}</span>${i===0?'<small>Vinder</small>':last?'<small>Sidsteplads</small>':''}</li>`}).join('');
+}
+
+function hit(p,f,d){
+  const key=k(p,f),prev=got(p,f),n=Math.max(0,Math.min(S.need,prev+d));
+  if(n===prev)return;
+  S.hist.push([key,prev]);if(S.hist.length>300)S.hist.shift();
+  if(n)S.hits[key]=n;else delete S.hits[key];
+  if(d>0)S.mult=1;
+  syncDone();show();
+  try{navigator.vibrate&&navigator.vibrate(d>0?15:[10,40,10])}catch(e){}
+}
+
+/* En double/triple på et tal kan skrives op som 2×/3× tallet ELLER 1× Dobbel/Triple */
+let pend=null;
+function tap(p,f){
+  const m=S.mult;
+  if(f===D||f===T){hit(p,f,1);return}
+  const sf=m===2?D:m===3?T:0;
+  if(!sf||!S.fields.includes(sf)||(m===3&&f===25)){hit(p,f,m);return}
+  const aOk=got(p,f)<S.need,bOk=got(p,sf)<S.need;
+  if(aOk&&bOk){pend={p,f,m,sf};
+    $('pickt').textContent=`${nm(sf)} ${nm(f)}`;
+    $('pa').textContent=`${m}× ${nm(f)}`;
+    $('pb').textContent=`1× ${nm(sf)}`;
+    $('pick').hidden=false;$('pa').focus();return}
+  if(aOk){hit(p,f,m);return}
+  if(bOk){hit(p,sf,1);toast(`${nm(f)} er lukket – talt som ${nm(sf)}`);return}
+  S.mult=1;show();
+}
+const closePick=()=>{pend=null;$('pick').hidden=true};
+$('pa').onclick=()=>{const x=pend;closePick();if(x)hit(x.p,x.f,x.m)};
+$('pb').onclick=()=>{const x=pend;closePick();if(x)hit(x.p,x.sf,1)};
+$('pc').onclick=closePick;
+$('pick').addEventListener('click',e=>{if(e.target.id==='pick')closePick()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&pend)closePick()});
+
+/* tap = add, long press = remove */
+let lp,lpFired=false;
+$('t').addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-p]');if(!b)return;lpFired=false;
+  lp=setTimeout(()=>{lpFired=true;if(+b.dataset.p!==S.turn||isOver())return;hit(+b.dataset.p,+b.dataset.f,-1)},520)});
+['pointerup','pointercancel','pointerleave'].forEach(x=>$('t').addEventListener(x,()=>clearTimeout(lp),true));
+$('t').addEventListener('contextmenu',e=>{if(e.target.closest('button[data-p]'))e.preventDefault()});
+$('t').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;
+  if(lpFired){lpFired=false;return}if(blocked(b))return;tap(+b.dataset.p,+b.dataset.f)});
+
+$('mult').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mult=+b.dataset.m;show()});
+
+$('undo').onclick=()=>{const h=S.hist.pop();if(!h)return;const[key,prev]=h;
+  if(key==='@turn'){S.turn=prev;show();return}
+  if(prev)S.hits[key]=prev;else delete S.hits[key];syncDone();show()};
+$('next').onclick=()=>{if(isOver()){S.showRes=true;show();return}setTurn(nextId())};
+$('t').addEventListener('click',e=>{const b=e.target.closest('button[data-turn]');if(b)setTurn(+b.dataset.turn)});
+const blocked=b=>{if(isOver()){toast('Spillet er slut – tryk Nyt spil');return true}
+  const p=+b.dataset.p;if(p===S.turn)return false;
+  const c=S.players.find(x=>x.id===S.turn);toast(`Det er ${gen(c?.name||'?')} tur`);return true};
+
+let armed;
+$('new').onclick=()=>{const b=$('new');
+  if(!Object.keys(S.hits).length)return;
+  if(!b.classList.contains('hot')){b.classList.add('hot');b.textContent='Tryk igen for at nulstille';armed=setTimeout(()=>{b.classList.remove('hot');b.textContent='Nyt spil'},3000);return}
+  clearTimeout(armed);b.classList.remove('hot');b.textContent='Nyt spil';
+  newGame()};
+function newGame(){S.hits={};S.hist=[];S.done=[];S.mult=1;S.demo=false;S.showRes=false;S.turn=S.players[0]?.id;show();toast('Nyt spil – held og lykke!')}
+$('rnew').onclick=newGame;
+$('rsee').onclick=()=>{S.showRes=false;show()};
+$('rundo').onclick=()=>$('undo').click();
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('res').hidden){S.showRes=false;show()}});
+
+$('cfg').onclick=()=>{if(S.screen==='game'){S.screen='setup';show()}else $('go').click()};
+
+/* setup */
+$('pls').addEventListener('input',e=>{const p=S.players.find(p=>p.id===+e.target.dataset.id);if(p){p.name=e.target.value;save()}});
+$('pls').addEventListener('click',e=>{const id=e.target.dataset.rm;if(!id)return;S.players=S.players.filter(p=>p.id!==+id);renderSetup();save()});
+$('addp').onclick=()=>{const id=S.nid++;S.players.push({id,name:''});renderSetup();save();$('pn'+id).focus()};
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=+b.dataset.f;
+  S.fields=S.fields.includes(f)?S.fields.filter(x=>x!==f):[...S.fields,f].sort(by);
+  b.setAttribute('aria-pressed',String(S.fields.includes(f)));save()});
+$('preset2').onclick=()=>{S.fields=[...P2];renderSetup();save()};
+$('preset').onclick=()=>{S.fields=[15,16,17,18,19,20,25];renderSetup();save()};
+$('none').onclick=()=>{S.fields=[];renderSetup();save()};
+$('rnd').onclick=()=>{const a=[...ALL];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  S.fields=a.slice(0,S.rn).sort(by);renderSetup();save()};
+function setRn(){$('rn').textContent=S.rn;$('rnd').textContent=`Træk ${S.rn} ${S.rn===1?'felt':'felter'}`}
+$('rm').onclick=()=>{S.rn=Math.max(1,S.rn-1);setRn();save()};
+$('rp').onclick=()=>{S.rn=Math.min(ALL.length,S.rn+1);setRn();save()};
+$('nm').onclick=()=>{S.need=Math.max(1,S.need-1);$('nn').textContent=S.need;save()};
+$('np').onclick=()=>{S.need=Math.min(9,S.need+1);$('nn').textContent=S.need;save()};
+$('go').onclick=()=>{
+  S.players.forEach(p=>p.name=p.name.trim());
+  if(!S.players.length){$('err').textContent='Tilføj mindst én spiller.';return}
+  if(!S.fields.length){$('err').textContent='Vælg mindst ét felt.';return}
+  for(const key in S.hits){const[p,f]=key.split('-').map(Number);
+    if(!S.players.some(x=>x.id===p)||!S.fields.includes(f))delete S.hits[key];else S.hits[key]=Math.min(S.hits[key],S.need)}
+  S.hist=[];S.screen='game';S.demo=false;syncDone();show()};
+
+function start(d){
+  S=d&&d.players?d:null;
+  if(!S){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
+  if(!S||!Array.isArray(S.players))S=fresh();
+  S.mult=S.mult||1;S.rn=S.rn||6;
+  lastJ=body(S);
+  show();
+  initCloud();
+}
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
