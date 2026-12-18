@@ -41,6 +41,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--pri);outline-of
 .bar{display:flex;gap:6px;flex-wrap:wrap}
 .bar button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);font-weight:500;font-size:15px}
 .bar button:disabled{opacity:.4;cursor:default}
+.bar button{white-space:nowrap}
+@media (max-width:600px){body.g .bar{flex:1 1 100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}body.g .bar button{padding:0 4px;font-size:14px}}
 .bar .hot{background:var(--err);border-color:var(--err);color:#fff}
 
 main{padding:8px max(12px,env(safe-area-inset-left)) 190px}
@@ -133,7 +135,33 @@ details.hint ul{margin:4px 0 0;padding-left:18px}
 .rcard li small{font-size:13px;font-weight:500;opacity:.8}
 .rcard button{min-height:52px;border-radius:12px;font-weight:700;font-size:17px;background:var(--pri);color:var(--on-pri)}
 .rcard .sec{background:none;color:var(--ink);border:1px solid var(--line2);font-weight:500;font-size:15px;min-height:46px}
-.rbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
+.rinfo{margin:-4px 0 0;color:var(--mute)}
+.rcard li em{display:block;font-style:normal;font-size:13px;font-weight:400;opacity:.8}
+
+#stats{padding:12px max(16px,env(safe-area-inset-left)) 40px;max-width:720px;margin:0 auto}
+#stats h2{font-size:20px;font-weight:700;line-height:1.2;margin:28px 0 10px}
+#stats h2:first-child{margin-top:8px}
+.empty{padding:18px;border-radius:12px;border:1px dashed var(--line2);color:var(--mute);text-align:center}
+.pc{padding:14px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
+.pc h3{margin:0 0 8px;font-size:18px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.pc h3 span{font-size:14px;font-weight:500;color:var(--mute)}
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.kv div{font-size:13px;color:var(--mute);line-height:1.2}
+.kv b{display:block;font-size:20px;color:var(--ink)}
+.rate{display:flex;align-items:center;gap:10px;font-size:14px}
+.rate .rt{flex:1;height:10px;border-radius:5px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden}
+.rate .rf{height:100%;background:var(--pri);border-radius:5px}
+.rate b{min-width:44px;text-align:right}
+.gc{padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
+.gc h3{margin:0 0 6px;font-size:15px;font-weight:500;color:var(--mute)}
+.gc p{margin:0}
+.gc ol{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.gc li{display:flex;gap:8px;font-size:15px}
+.gc li b{flex:none;width:1.6em}
+.gc li span{flex:1}
+#sclear{margin-top:16px}
+#sclear.hot{background:var(--err);border-color:var(--err);color:#fff}
 
 #toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--pri);color:var(--on-pri);padding:10px 18px;border-radius:10px;font-weight:500;font-size:15px;z-index:9;white-space:nowrap}
 @media (prefers-reduced-motion:no-preference){#toast{animation:pop .2s ease-out}@keyframes pop{from{transform:translate(-50%,12px);opacity:0}}}
@@ -142,7 +170,6 @@ details.hint ul{margin:4px 0 0;padding-left:18px}
 @media (orientation:landscape) and (max-height:540px){
   body.g{padding-right:calc(170px + env(safe-area-inset-right))}
   .top{padding-top:8px;padding-bottom:6px}
-  .top p{display:none}
   .bar button{min-height:40px}
   .dock{left:auto;top:0;width:calc(170px + env(safe-area-inset-right));align-content:center;border-top:0;border-left:1px solid var(--line);padding:10px max(10px,env(safe-area-inset-right)) 10px 10px}
   .mult{flex-direction:column}
@@ -165,6 +192,7 @@ details.hint ul{margin:4px 0 0;padding-left:18px}
     <button id="undo" type="button">Fortryd</button>
     <button id="new" type="button">Nyt spil</button>
     <button id="cfg" type="button">Opsætning</button>
+    <button id="st" type="button">Statistik</button>
   </div>
 </header>
 
@@ -178,6 +206,7 @@ details.hint ul{margin:4px 0 0;padding-left:18px}
       <li>Kun den spiller, der kaster, kan få kryds. Tryk Næste spiller, når turen er slut, eller tryk på et navn for at skifte direkte.</li>
       <li>Rammer du en double eller triple, vælger du selv, om den tæller som tallet eller som Dobbel/Triple.</li>
       <li>Når alle på nær én har lukket deres felter, er spillet slut.</li>
+      <li>Hver tur er 3 pile. Når turen er gået hele vejen rundt, er der gået en runde. Under Statistik kan du se runder, pile og hvor mange pile der gav point.</li>
     </ul>
   </details>
 </main>
@@ -229,14 +258,25 @@ details.hint ul{margin:4px 0 0;padding-left:18px}
   </div>
 </div>
 
+<section id="stats" hidden>
+  <h2>Statistik</h2>
+  <p class="sub2">Hver tur tæller som 3 pile. En pil, der gav mindst ét kryds, tæller som en pil, der gav point.</p>
+  <div id="sp"></div>
+  <h2>Seneste spil</h2>
+  <div id="sg"></div>
+  <button class="btn" id="sclear" type="button">Slet statistik</button>
+</section>
+
 <div id="res" hidden role="dialog" aria-modal="true" aria-labelledby="rest">
   <div class="rcard">
     <h2 id="rest">Spillet er slut</h2>
+    <p id="rinfo" class="rinfo"></p>
     <ol id="rlist"></ol>
     <button id="rnew" type="button">Nyt spil</button>
     <div class="rbtns">
       <button class="sec" id="rsee" type="button">Se tavlen</button>
       <button class="sec" id="rundo" type="button">Fortryd sidste</button>
+      <button class="sec" id="rstat" type="button">Statistik</button>
     </div>
   </div>
 </div>
@@ -323,9 +363,9 @@ function renderGame(){
       const n=got(p.id,f);
       return`<td class="${n>=S.need?'full':''} ${p.id===S.turn?'on':'off'}"><button type="button" data-p="${p.id}" data-f="${f}" aria-label="${esc(p.name)}, felt ${nm(f)}: ${n} af ${S.need}">${mark(n)}</button></td>`}).join('')+'</tr>'}).join('');
   $('t').innerHTML=h+'</tbody>';
-  $('sub').textContent=`Ram hvert felt ${S.need} ${S.need===1?'gang':'gange'}`;
+  $('sub').textContent=`Runde ${round()} · ${S.tu||0} af 3 pile har ramt`;
   $('undo').disabled=!S.hist.length;
-  const nx=S.players.find(p=>p.id===nextId());$('next').textContent=isOver()?'Se resultatet':nx&&nx.id!==S.turn?`Næste spiller: ${nx.name||'?'}`:'Næste spiller';$('demo').hidden=!S.demo;
+  const nx=S.players.find(p=>p.id===nextId());$('next').textContent=isOver()?'Se resultatet':nx&&nx.id!==S.turn?`Næste spiller: ${nx.name||'?'}`:'Næste tur';$('demo').hidden=!S.demo;
   document.querySelectorAll('#mult button').forEach(b=>b.setAttribute('aria-checked',String(+b.dataset.m===S.mult)));
 }
 
@@ -337,11 +377,12 @@ function renderSetup(){
 }
 
 function show(){
-  const g=S.screen==='game';
+  const sc=S.screen,g=sc==='game';
   document.body.classList.toggle('g',g);
-  $('game').hidden=!g;$('dock').hidden=!g;$('setup').hidden=g;
-  $('undo').hidden=!g;$('new').hidden=!g;$('cfg').textContent=g?'Opsætning':'Tilbage';
-  g?renderGame():renderSetup();
+  $('game').hidden=!g;$('dock').hidden=!g;$('setup').hidden=sc!=='setup';$('stats').hidden=sc!=='stats';
+  $('undo').hidden=!g;$('new').hidden=!g;$('st').hidden=!g;$('cfg').textContent=g?'Opsætning':'Tilbage';
+  if(g)renderGame();else if(sc==='setup')renderSetup();else{renderStats();$('sub').textContent='Runder, pile og conversion rate'}
+  if(sc==='setup')$('sub').textContent='Opsætning';
   renderRes();
   save();
 }
@@ -349,6 +390,19 @@ function show(){
 let tt;
 const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)};
 
+/* Runder og pile: hver tur = 3 pile. En pil, der giver mindst ét kryds, tæller som en pil, der gav point */
+const round=()=>Math.max(1,...Object.values(S.turns||{}));
+const darts=id=>((S.turns||{})[id]||0)*3;
+const pct=(u,d)=>d?Math.round(u/d*100)+' %':'–';
+const MON=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+const when=t=>{const d=new Date(t);return`${d.getDate()}. ${MON[d.getMonth()]} kl. ${String(d.getHours()).padStart(2,'0')}.${String(d.getMinutes()).padStart(2,'0')}`};
+function record(){
+  if(S.demo)return;
+  const order=[...S.done,...left().map(p=>p.id)];
+  const g={id:Date.now(),rounds:round(),need:S.need,fields:S.fields.length,
+    players:order.map((id,i)=>{const p=S.players.find(x=>x.id===id);return{name:(p?.name||'?').trim(),place:i+1,turns:(S.turns||{})[id]||0,darts:darts(id),useful:(S.useful||{})[id]||0}})};
+  S.games=[g,...(S.games||[])].slice(0,300);S.recId=g.id;
+}
 const gen=n=>/[sxz]$/i.test(n)?n+"'":n+'s';
 function nextId(){
   const P=S.players;if(!P.length)return;
@@ -356,9 +410,10 @@ function nextId(){
   for(let j=1;j<=P.length;j++){const q=P[(i+j)%P.length];if(!S.done.includes(q.id))return q.id}
   return P[(i+1)%P.length].id;
 }
-function setTurn(id){
-  if(id==null||id===S.turn)return;
-  S.hist.push(['@turn',S.turn]);S.turn=id;S.mult=1;closePick&&closePick();show();
+function setTurn(id,force){
+  if(id==null||(id===S.turn&&!force))return;
+  S.hist.push(['@turn',S.turn,id,S.tu||0]);S.turn=id;S.mult=1;
+  S.turns=S.turns||{};S.turns[id]=(S.turns[id]||0)+1;S.tu=0;closePick&&closePick();show();
   const th=document.querySelector('thead th.on');th&&th.scrollIntoView({inline:'nearest',block:'nearest'});
 }
 /* Spillet slutter, når kun én spiller mangler at lukke sine felter – den spiller får sidstepladsen */
@@ -372,18 +427,24 @@ function syncDone(){
     if(!isOver())toast(`${p.name||'?'} er færdig – ${S.done.length}. plads!`)}
   if(isOver()&&!was)S.showRes=true;
   if(!isOver())S.showRes=false;
+  if(isOver()&&!S.recId)record();
+  if(!isOver()&&S.recId){S.games=(S.games||[]).filter(g=>g.id!==S.recId);S.recId=null}
 }
 function renderRes(){
   const show=S.screen==='game'&&isOver()&&S.showRes;$('res').hidden=!show;if(!show)return;
-  const order=[...S.done,...left().map(p=>p.id)],n=S.players.length;
-  $('rlist').innerHTML=order.map((id,i)=>{const p=S.players.find(x=>x.id===id);const last=n>1&&i===n-1;
-    return`<li class="${last?'last':''}"><b>${i+1}</b><span>${esc(p?.name||'?')}</span>${i===0?'<small>Vinder</small>':last?'<small>Sidsteplads</small>':''}</li>`}).join('');
+  const order=[...S.done,...left().map(p=>p.id)],n=S.players.length,r=round();
+  $('rinfo').textContent=`Spillet tog ${r} ${r===1?'runde':'runder'}.`;
+  $('rlist').innerHTML=order.map((id,i)=>{const p=S.players.find(x=>x.id===id);const last=n>1&&i===n-1;const u=(S.useful||{})[id]||0,d=darts(id);
+    return`<li class="${last?'last':''}"><b>${i+1}</b><span>${esc(p?.name||'?')}<em>${d} pile · ${u} gav point · ${pct(u,d)}</em></span>${i===0&&n>1?'<small>Vinder</small>':last?'<small>Sidsteplads</small>':''}</li>`}).join('');
 }
 
 function hit(p,f,d){
   const key=k(p,f),prev=got(p,f),n=Math.max(0,Math.min(S.need,prev+d));
   if(n===prev)return;
-  S.hist.push([key,prev]);if(S.hist.length>300)S.hist.shift();
+  S.useful=S.useful||{};const tu0=S.tu||0;let du=0;
+  if(d>0){du=1;S.tu=tu0+1}else if((S.useful[p]||0)>0){du=-1;S.tu=Math.max(0,tu0-1)}
+  if(du)S.useful[p]=(S.useful[p]||0)+du;
+  S.hist.push([key,prev,p,du,tu0]);if(S.hist.length>300)S.hist.shift();
   if(n)S.hits[key]=n;else delete S.hits[key];
   if(d>0)S.mult=1;
   syncDone();show();
@@ -393,6 +454,7 @@ function hit(p,f,d){
 /* En double/triple på et tal kan skrives op som 2×/3× tallet ELLER 1× Dobbel/Triple */
 let pend=null;
 function tap(p,f){
+  if((S.tu||0)>=3){toast('3 pile er kastet – tryk Næste spiller');return}
   const m=S.mult;
   if(f===D||f===T){hit(p,f,1);return}
   const sf=m===2?D:m===3?T:0;
@@ -425,10 +487,12 @@ $('t').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');i
 
 $('mult').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mult=+b.dataset.m;show()});
 
-$('undo').onclick=()=>{const h=S.hist.pop();if(!h)return;const[key,prev]=h;
-  if(key==='@turn'){S.turn=prev;show();return}
-  if(prev)S.hits[key]=prev;else delete S.hits[key];syncDone();show()};
-$('next').onclick=()=>{if(isOver()){S.showRes=true;show();return}setTurn(nextId())};
+$('undo').onclick=()=>{const h=S.hist.pop();if(!h)return;const[key,prev,a,b,c]=h;
+  if(key==='@turn'){S.turn=prev;if(a!=null&&S.turns?.[a])S.turns[a]--;if(b!=null)S.tu=b;show();return}
+  if(prev)S.hits[key]=prev;else delete S.hits[key];
+  if(a!=null){if(b&&S.useful)S.useful[a]=Math.max(0,(S.useful[a]||0)-b);S.tu=c||0}
+  syncDone();show()};
+$('next').onclick=()=>{if(isOver()){S.showRes=true;show();return}setTurn(nextId(),true)};
 $('t').addEventListener('click',e=>{const b=e.target.closest('button[data-turn]');if(b)setTurn(+b.dataset.turn)});
 const blocked=b=>{if(isOver()){toast('Spillet er slut – tryk Nyt spil');return true}
   const p=+b.dataset.p;if(p===S.turn)return false;
@@ -440,13 +504,39 @@ $('new').onclick=()=>{const b=$('new');
   if(!b.classList.contains('hot')){b.classList.add('hot');b.textContent='Tryk igen for at nulstille';armed=setTimeout(()=>{b.classList.remove('hot');b.textContent='Nyt spil'},3000);return}
   clearTimeout(armed);b.classList.remove('hot');b.textContent='Nyt spil';
   newGame()};
-function newGame(){S.hits={};S.hist=[];S.done=[];S.mult=1;S.demo=false;S.showRes=false;S.turn=S.players[0]?.id;show();toast('Nyt spil – held og lykke!')}
+function newGame(){S.hits={};S.hist=[];S.done=[];S.mult=1;S.demo=false;S.showRes=false;S.turn=S.players[0]?.id;S.turns={[S.turn]:1};S.useful={};S.tu=0;S.recId=null;show();toast('Nyt spil – held og lykke!')}
 $('rnew').onclick=newGame;
 $('rsee').onclick=()=>{S.showRes=false;show()};
 $('rundo').onclick=()=>$('undo').click();
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('res').hidden){S.showRes=false;show()}});
 
-$('cfg').onclick=()=>{if(S.screen==='game'){S.screen='setup';show()}else $('go').click()};
+$('cfg').onclick=()=>{if(S.screen==='game'){S.screen='setup';show()}else if(S.screen==='stats'){S.screen='game';show()}else $('go').click()};
+$('st').onclick=()=>{S.screen='stats';show();scrollTo(0,0)};
+$('rstat').onclick=()=>{S.showRes=false;S.screen='stats';show();scrollTo(0,0)};
+let sarm;
+$('sclear').onclick=()=>{const b=$('sclear');
+  if(!b.classList.contains('hot')){b.classList.add('hot');b.textContent='Tryk igen for at slette alt';sarm=setTimeout(()=>{b.classList.remove('hot');b.textContent='Slet statistik'},3000);return}
+  clearTimeout(sarm);b.classList.remove('hot');b.textContent='Slet statistik';S.games=[];S.recId=null;show();toast('Statistikken er slettet')};
+
+function renderStats(){
+  const G=S.games||[];
+  $('sclear').hidden=!G.length;
+  if(!G.length){$('sp').innerHTML='<p class="empty">Ingen færdige spil endnu. Statistikken kommer, når det første spil er slut.</p>';$('sg').innerHTML='';return}
+  const P={};
+  for(const g of G)for(const x of g.players){const key=x.name.toLowerCase();
+    const o=P[key]||(P[key]={name:x.name,games:0,wins:0,rounds:0,darts:0,useful:0});
+    o.games++;o.rounds+=g.rounds;o.darts+=x.darts;o.useful+=x.useful;if(x.place===1&&g.players.length>1)o.wins++}
+  const L=Object.values(P).sort((a,b)=>(b.useful/(b.darts||1))-(a.useful/(a.darts||1)));
+  $('sp').innerHTML=L.map(o=>{const w=o.darts?Math.round(o.useful/o.darts*100):0;
+    return`<div class="pc"><h3>${esc(o.name)}<span>${o.games} ${o.games===1?'spil':'spil'} · ${o.wins} vundet</span></h3>
+    <div class="kv"><div><b>${(o.rounds/o.games).toFixed(1).replace('.',',')}</b>runder i snit</div><div><b>${o.darts}</b>pile kastet</div><div><b>${o.useful}</b>gav point</div><div><b>${pct(o.useful,o.darts)}</b>conversion</div></div>
+    <div class="rate" aria-hidden="true"><div class="rt"><div class="rf" style="width:${w}%"></div></div></div></div>`}).join('');
+  $('sg').innerHTML=G.slice(0,30).map(g=>{
+    const head=`${when(g.id)} · ${g.rounds} ${g.rounds===1?'runde':'runder'}`;
+    if(g.players.length===1){const x=g.players[0];
+      return`<div class="gc"><h3>${head}</h3><p>${esc(x.name)} spillede alene og brugte ${g.rounds} ${g.rounds===1?'runde':'runder'}. ${x.darts} pile, hvor ${x.useful} gav point – en conversion rate på ${pct(x.useful,x.darts)}.</p></div>`}
+    return`<div class="gc"><h3>${head} · ${g.players.length} spillere</h3><ol>${g.players.map(x=>`<li><b>${x.place}.</b><span>${esc(x.name)}</span>${x.darts} pile · ${x.useful} point · ${pct(x.useful,x.darts)}</li>`).join('')}</ol></div>`}).join('');
+}
 
 /* setup */
 $('pls').addEventListener('input',e=>{const p=S.players.find(p=>p.id===+e.target.dataset.id);if(p){p.name=e.target.value;save()}});
@@ -478,6 +568,9 @@ function start(d){
   if(!S){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
   if(!S||!Array.isArray(S.players))S=fresh();
   S.mult=S.mult||1;S.rn=S.rn||6;
+  if(S.screen!=='setup'&&S.screen!=='stats')S.screen='game';
+  if(!S.turns){S.turn=S.turn??S.players[0]?.id;S.turns={[S.turn]:1};S.useful={};S.tu=0}
+  S.games=S.games||[];
   lastJ=body(S);
   show();
   initCloud();

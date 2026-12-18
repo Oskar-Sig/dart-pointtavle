@@ -10,6 +10,8 @@ En lille web-app til at holde styr på point, når man spiller dart. Hver spille
 
 Når appen først er åbnet én gang, virker den også uden internet. Stillingen gemmes på telefonen.
 
+Appen tæller runder (hver tur er 3 pile), og under **Statistik** kan man se, hvor mange runder hvert spil tog, hvor mange pile hver spiller har kastet, hvor mange af dem der gav point, og conversion rate.
+
 ## Filer
 
 - `index.html`: hele appen (HTML, CSS og JavaScript)

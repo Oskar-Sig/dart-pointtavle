@@ -1,6 +1,6 @@
 // Gemmer appen på telefonen, så den virker uden internet.
 // Skift VERSION, når der udgives en ny version, så telefonerne henter den.
-const VERSION = 'dart-v1';
+const VERSION = 'dart-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
